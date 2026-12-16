@@ -17,7 +17,7 @@ SKILL_MAPPING = {
 def calculate_skill_fit(employee, project):
     """
     Calculate skill compatibility from 0 to 100.
-    Only skills required by the project are considered.
+    Only project-required skills are considered.
     """
 
     weighted_score = 0
@@ -25,12 +25,12 @@ def calculate_skill_fit(employee, project):
 
     for employee_skill, project_requirement in SKILL_MAPPING.items():
 
-        required = project[project_requirement]
+        required = float(project[project_requirement])
 
         if required <= 0:
             continue
 
-        employee_level = employee[employee_skill]
+        employee_level = float(employee[employee_skill])
 
         coverage = min(employee_level / required, 1.0)
 
@@ -38,27 +38,45 @@ def calculate_skill_fit(employee, project):
         total_weight += required
 
     if total_weight == 0:
-        return 0
+        return 0.0
 
-    return round((weighted_score / total_weight) * 100, 2)
+    return round(
+        (weighted_score / total_weight) * 100,
+        2
+    )
+
+
+def normalize_experience(years):
+    """
+    Convert experience in years to a 0-100 score.
+    Ten years represents the reference maximum.
+    """
+
+    return min((float(years) / 10) * 100, 100)
 
 
 def check_eligibility(employee, project):
     """
-    Apply mandatory project eligibility rules.
-    These are separate from the matching score.
+    Check mandatory eligibility conditions separately
+    from the weighted matching score.
     """
 
     checks = {
+        "employee_eligible": bool(employee["eligible"]),
+
         "availability": (
-            employee["availability"] >= project["min_availability"]
+            float(employee["availability"])
+            >= float(project["min_availability"])
         ),
+
         "workload": (
-            employee["workload_headroom"]
-            >= project["min_workload_headroom"]
+            float(employee["workload_headroom"])
+            >= float(project["min_workload_headroom"])
         ),
+
         "experience": (
-            employee["experience"] >= project["min_experience"]
+            float(employee["experience"])
+            >= float(project["min_experience"])
         ),
     }
 
@@ -74,13 +92,13 @@ def match_employee_to_project(employee, project):
     profile = {
         "eligible": eligible,
         "skill_fit": skill_fit,
-        "availability": employee["availability"],
-        "workload_headroom": employee["workload_headroom"],
-        "interest": employee["interest"],
-        "experience": employee["experience"],
-        "continuity": employee["continuity"],
-        "verified_performance": employee["verified_performance"],
-        "career_growth": employee["career_growth"],
+        "availability": float(employee["availability"]),
+        "workload_headroom": float(employee["workload_headroom"]),
+        "interest": float(employee["interest"]),
+        "experience": normalize_experience(employee["experience"]),
+        "continuity": float(employee["continuity"]),
+        "verified_performance": float(employee["verified_performance"]),
+        "career_growth": float(employee["career_growth"]),
     }
 
     result = calculate_match(profile)
@@ -105,6 +123,9 @@ def rank_employees_for_project(employees, project):
 
     return sorted(
         results,
-        key=lambda item: item["score"],
+        key=lambda item: (
+            item["eligible"],
+            item["score"]
+        ),
         reverse=True
     )
