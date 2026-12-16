@@ -1,0 +1,7 @@
+
+project_id,project_name,python_required,sql_required,machine_learning_required,java_required,cloud_required,cybersecurity_required,min_availability,min_workload_headroom,min_experience
+P001,AI Prediction Platform,70,60,85,0,50,0,70,50,2
+P002,Enterprise Java Application,0,40,0,85,75,0,60,50,3
+P003,Cloud Security Platform,0,40,0,30,80,90,65,60,3
+P004,Data Analytics System,60,90,70,0,40,0,75,60,2
+P005,Enterprise Cloud Infrastructure,0,30,0,50,95,75,70,65,4
